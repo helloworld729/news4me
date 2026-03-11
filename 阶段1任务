@@ -1,0 +1,3 @@
+爬取https://github.com/trending?since=daily榜单信息，构建咨询展示界面
+1.先在本地完成爬取，把数据结构化处理、下载并保存到data/github_trend，json格式。done
+2.基于trending.json，做成卡片，展示在前端界面。--> 新闻聚合网站 done

@@ -1,0 +1,4 @@
+新建scraper_gzh.py
+爬取https://www.newrank.cn/hotInfo?module=hotRank&platform=gzh&rankType=3&cycle=1&rankDate=2026-03-10
+1.先在本地完成爬取，把数据结构化处理、下载并保存到data/github_gzh，json格式。done
+2.把data/github_gzh.json 集成到 前面开发的新闻聚合网站

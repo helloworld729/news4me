@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News4Me - 个性化新闻聚合</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: white;
+            color: #667eea;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stats p {
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            margin: 50px 0;
+        }
+
+        .news-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .news-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .type-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .type-badge.github {
+            background: #333;
+        }
+
+        .type-badge.gzh {
+            background: #09b83e;
+        }
+
+        .rank {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .news-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .news-subtitle {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+        }
+
+        .news-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .lang-badge {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats-badge {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .news-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: auto;
+            transition: all 0.3s ease;
+        }
+
+        .news-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            padding: 50px 20px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .news-list {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 News4Me</h1>
+            <p>个性化新闻聚合平台</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn active" onclick="loadNews('all')">📰 全部新闻</button>
+            <button class="btn" onclick="loadNews('github')">⭐ GitHub Trending</button>
+            <button class="btn" onclick="loadNews('gzh')">📱 公众号热榜</button>
+        </div>
+
+        <div class="stats" id="stats" style="display: none;">
+            <p>已加载 <strong id="newsCount">0</strong> 条新闻</p>
+        </div>
+
+        <div id="errorContainer"></div>
+        <div id="loading" class="loading">⏳ 加载中...</div>
+        <div id="newsList" class="news-list" style="display: none;"></div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            📭 暂无数据
+        </div>
+    </div>
+
+    <script>
+        async function loadNews(type) {
+            const newsList = document.getElementById('newsList');
+            const loadingDiv = document.getElementById('loading');
+            const emptyStateDiv = document.getElementById('emptyState');
+            const errorContainer = document.getElementById('errorContainer');
+            const statsDiv = document.getElementById('stats');
+
+            // 更新按钮状态
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 清空错误信息
+            errorContainer.innerHTML = '';
+
+            // 显示加载状态
+            newsList.innerHTML = '';
+            loadingDiv.style.display = 'block';
+            emptyStateDiv.style.display = 'none';
+            statsDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/news?type=${type}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || '加载失败');
+                }
+
+                const data = result.data || [];
+                loadingDiv.style.display = 'none';
+
+                if (data.length === 0) {
+                    emptyStateDiv.style.display = 'block';
+                    return;
+                }
+
+                newsList.innerHTML = data.map(news => renderNewsCard(news)).join('');
+
+                document.getElementById('newsCount').textContent = data.length;
+                newsList.style.display = 'grid';
+                statsDiv.style.display = 'block';
+
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                errorContainer.innerHTML = `
+                    <div class="error-message">
+                        ❌ 加载失败: ${error.message}
+                    </div>
+                `;
+                console.error('Error:', error);
+            }
+        }
+
+        function renderNewsCard(news) {
+            const typeBadge = news.type === 'github' ? 'GitHub' : '公众号';
+            const typeBadgeClass = news.type;
+
+            let metaHtml = '';
+            if (news.type === 'github' && news.meta) {
+                if (news.meta.language) {
+                    metaHtml += `<span class="badge lang-badge">${escapeHtml(news.meta.language)}</span>`;
+                }
+                if (news.meta.total_stars) {
+                    metaHtml += `<span class="badge stats-badge">⭐ ${escapeHtml(news.meta.total_stars)}</span>`;
+                }
+            } else if (news.type === 'gzh' && news.meta) {
+                if (news.meta.like_count) {
+                    metaHtml += `<span class="badge stats-badge">👍 ${news.meta.like_count}</span>`;
+                }
+                if (news.meta.comment_count) {
+                    metaHtml += `<span class="badge stats-badge">💬 ${news.meta.comment_count}</span>`;
+                }
+            }
+
+            return `
+                <div class="news-card">
+                    <span class="type-badge ${typeBadgeClass}">${typeBadge}</span>
+                    <div class="rank">${news.rank}</div>
+                    <h2 class="news-title">${escapeHtml(news.title)}</h2>
+                    <p class="news-subtitle">👤 ${escapeHtml(news.subtitle)}</p>
+                    <div class="news-meta">
+                        ${metaHtml}
+                    </div>
+                    ${news.url && news.url !== '' ? `<a href="${news.url}" target="_blank" class="news-link">查看详情 →</a>` : '<span style="color: #999; font-size: 0.9em;">暂无链接</span>'}
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 页面加载时获取数据
+        window.addEventListener('load', () => {
+            loadNews('all');
+        });
+    </script>
+</body>
+</html>
+
